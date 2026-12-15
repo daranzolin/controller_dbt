@@ -1,0 +1,30 @@
+version: 2
+
+models:
+  - name: int_budget_and_actuals
+    description: >
+      Budget and actual lines stacked, limited to the mart window (the latest
+      five fiscal years with actuals). Every mart builds from this model.
+    columns:
+      # Every chartfield code must be present in the years the marts use.
+      # Some codes are missing (null after staging) in years before FY2023:
+      # fund_category_code (FY2013-2018), program_code (FY2018-2022) and
+      # object_code (FY2007-2017). Those years are outside the window.
+      - name: organization_group_code
+        data_tests: [not_null]
+      - name: department_code
+        data_tests: [not_null]
+      - name: program_code
+        data_tests: [not_null]
+      - name: character_code
+        data_tests: [not_null]
+      - name: object_code
+        data_tests: [not_null]
+      - name: sub_object_code
+        data_tests: [not_null]
+      - name: fund_type_code
+        data_tests: [not_null]
+      - name: fund_code
+        data_tests: [not_null]
+      - name: fund_category_code
+        data_tests: [not_null]

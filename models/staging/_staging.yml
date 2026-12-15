@@ -12,7 +12,9 @@ models:
               arguments:
                 values: ['Revenue', 'Spending']
       - name: department_code
-        description: Never missing in the source; the not_null test guards that.
+        description: >
+          Never missing in any year. Other codes are missing in some years
+          before FY2023 and are tested in int_budget_and_actuals instead.
         data_tests: [not_null]
       - name: amount
         data_tests: [not_null]
