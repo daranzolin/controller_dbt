@@ -1,0 +1,17 @@
+version: 2
+
+sources:
+  - name: datasf
+    description: DataSF tables loaded locally.
+    schema: raw
+    tables:
+      - name: raw_budget
+        identifier: budget
+        description: >
+          Budget (xdgd-c79v). The adopted budget from each Annual Appropriation
+          Ordinance, FY2010 onward. Refreshed yearly.
+      - name: raw_spending_and_revenue
+        identifier: spending_and_revenue
+        description: >
+          Spending and Revenue (bpnb-jwfb). Actuals from the citywide financial
+          system, FY2000 onward. Refreshed weekly; the current year is year-to-date.

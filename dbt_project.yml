@@ -16,5 +16,7 @@ clean-targets:
 
 models:
   controller_dbt:
-    example:
+    staging:
       +materialized: view
+    marts:
+      +materialized: table

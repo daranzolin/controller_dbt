@@ -1,0 +1,22 @@
+version: 2
+
+models:
+  - name: stg_budget
+    description: Adopted budget lines, renamed, typed and with codes cleaned up.
+    columns: &staging_columns
+      - name: fiscal_year
+        data_tests: [not_null]
+      - name: revenue_or_spending
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Revenue', 'Spending']
+      - name: department_code
+        description: Never missing in the source; the not_null test guards that.
+        data_tests: [not_null]
+      - name: amount
+        data_tests: [not_null]
+
+  - name: stg_actuals
+    description: Actual spending and revenue lines, renamed, typed and with codes cleaned up.
+    columns: *staging_columns
