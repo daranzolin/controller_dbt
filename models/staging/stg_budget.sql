@@ -1,6 +1,8 @@
 /*
     stg_budget
 
+    Codes and names are trimmed, and blank values become null.
+
     Grain: one row per adopted budget line, as published.
     'Budget' of fct_budget_vs_actuals.
 
@@ -17,33 +19,33 @@ cleaned as (
     select
 
         'Budget'                                         as record_type,
-        cast(fiscal_year as integer)                     as fiscal_year,
-        revenue_or_spending,
+        cast(trim(fiscal_year) as integer)               as fiscal_year,
+        trim(revenue_or_spending)                        as revenue_or_spending,
         false                                            as is_related_govt_unit,
 
         -- organization
-        organization_group_code,
-        organization_group,
-        department_code,
-        department,
-        program_code,
-        program,
+        nullif(trim(organization_group_code), '')        as organization_group_code,
+        nullif(trim(organization_group), '')             as organization_group,
+        nullif(trim(department_code), '')                as department_code,
+        nullif(trim(department), '')                     as department,
+        nullif(trim(program_code), '')                   as program_code,
+        nullif(trim(program), '')                        as program,
 
         -- account type
-        character_code,
-        "character",
-        object_code,
-        "object",
-        sub_object_code,
-        sub_object,
+        nullif(trim(character_code), '')                 as character_code,
+        nullif(trim("character"), '')                    as "character",
+        nullif(trim(object_code), '')                    as object_code,
+        nullif(trim("object"), '')                       as "object",
+        nullif(trim(sub_object_code), '')                as sub_object_code,
+        nullif(trim(sub_object), '')                     as sub_object,
 
         -- fund
-        fund_type_code,
-        fund_type,
-        fund_code,
-        fund,
-        fund_category_code,
-        fund_category,
+        nullif(trim(fund_type_code), '')                 as fund_type_code,
+        nullif(trim(fund_type), '')                      as fund_type,
+        nullif(trim(fund_code), '')                      as fund_code,
+        nullif(trim(fund), '')                           as fund,
+        nullif(trim(fund_category_code), '')             as fund_category_code,
+        nullif(trim(fund_category), '')                  as fund_category,
 
         cast(budget as decimal(18, 2))                   as amount
 
