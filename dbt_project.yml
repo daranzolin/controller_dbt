@@ -14,9 +14,14 @@ clean-targets:
   - "target"
   - "dbt_packages"
 
+vars:
+  mart_fiscal_years: 5  # marts keep the latest N fiscal years with actuals
+
 models:
   controller_dbt:
     staging:
       +materialized: view
+    intermediate:
+      +materialized: table
     marts:
       +materialized: table

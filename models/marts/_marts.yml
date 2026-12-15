@@ -1,0 +1,120 @@
+version: 2
+
+models:
+  - name: dim_organization
+    description: Organization Group -> Department -> Program, shared by budget and actuals.
+    columns:
+      - name: organization_key
+        data_tests: [unique, not_null]
+
+  - name: dim_account
+    description: Character -> Object -> Sub-object, shared by budget and actuals.
+    columns:
+      - name: account_key
+        data_tests: [unique, not_null]
+
+  - name: dim_fund
+    description: Fund Type -> Fund -> Fund Category, shared by budget and actuals.
+    columns:
+      - name: fund_key
+        data_tests: [unique, not_null]
+
+  - name: fct_budget_vs_actuals
+    description: >
+      Adopted budget and actuals side by side; the table the dashboard reads.
+      Revenue and spending are separate rows (revenue_or_spending).
+    columns:
+      - name: fiscal_year
+        data_tests: [not_null]
+      - name: organization_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_organization')
+                field: organization_key
+      - name: account_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_account')
+                field: account_key
+      - name: fund_key
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('dim_fund')
+                field: fund_key
+      - name: variance_amount
+        description: actual - budget. Under budget is good for spending; over budget is good for revenue.
+      - name: pct_of_budget_used
+        description: actual / budget for this row. Null when there is no budget. Recompute from sums when rolling up.
+
+  - name: budget_vs_actuals_wide
+    description: >
+      San Francisco city adopted budget vs. actual spending and revenue, one
+      denormalized table with all organization, account and fund attributes
+      joined on. Intended for dashboards and AI/LLM querying; no joins needed.
+      Grain: fiscal year x revenue/spending x related-govt-unit flag x program
+      x sub-object x fund category. Amounts are in US dollars. Revenue and
+      spending are separate rows, so always filter or group by
+      revenue_or_spending before summing. For like-for-like budget comparisons
+      filter is_budgeted_comparable = true. The current fiscal year's actuals
+      are year-to-date (is_current_fiscal_year_ytd).
+    data_tests:
+      - dbt_utils.unique_combination_of_columns:
+          arguments:
+            combination_of_columns:
+              - fiscal_year
+              - revenue_or_spending
+              - is_related_govt_unit
+              - organization_key
+              - account_key
+              - fund_key
+    columns:
+      - name: fiscal_year
+        description: City fiscal year (July 1 - June 30), named for the year it ends in.
+        data_tests: [not_null]
+      - name: is_current_fiscal_year_ytd
+        description: True for the latest fiscal year with actuals; its actuals are year-to-date, not full-year.
+      - name: revenue_or_spending
+        description: "'Revenue' or 'Spending'. Never sum across both."
+        data_tests: [not_null]
+      - name: organization_group
+        description: Top of the organization hierarchy (e.g. 'Culture & Recreation'). Contains departments.
+      - name: department
+        description: City department (e.g. 'REC Recreation & Park Commsn'). Contains programs.
+        data_tests: [not_null]
+      - name: program
+        description: Program or activity within a department.
+      - name: character
+        description: Top of the account hierarchy, the broad type of revenue or expense (e.g. 'Mandatory Fringe Benefits'). Contains objects.
+      - name: object
+        description: Account within a character. Contains sub-objects.
+      - name: sub_object
+        description: Most detailed account level.
+      - name: fund_type
+        description: Top of the fund hierarchy (e.g. 'General Fund', 'Capital Projects Funds'). Contains funds.
+      - name: fund
+        description: Specific fund the money belongs to.
+      - name: fund_category
+        description: Fund category, e.g. operating vs. continuing projects. 'Unspecified' items have no budget.
+      - name: is_related_govt_unit
+        description: True for related government units (pension and health trust funds), which have actuals but no budget.
+      - name: is_budgeted_comparable
+        description: True when the row can be fairly compared to budget (not a related govt unit, fund category not 'Unspecified').
+      - name: budget_amount
+        description: Adopted budget in USD (from the Annual Appropriation Ordinance; excludes mid-year changes). Additive.
+      - name: actual_amount
+        description: Actual spending or revenue in USD. Additive.
+      - name: variance_amount
+        description: actual_amount - budget_amount in USD. Additive.
+      - name: favorable_variance_amount
+        description: Variance signed so positive is good (under budget for spending, over budget for revenue). Additive.
+      - name: pct_of_budget_used
+        description: Row-level actual / budget. NOT additive; never sum or average it. Recompute as sum(actual_amount) / sum(budget_amount).
+      - name: organization_key
+        description: Join key to dim_organization.
+      - name: account_key
+        description: Join key to dim_account.
+      - name: fund_key
+        description: Join key to dim_fund.
