@@ -57,8 +57,7 @@ models:
       Grain: fiscal year x revenue/spending x related-govt-unit flag x program
       x sub-object x fund category. Amounts are in US dollars. Revenue and
       spending are separate rows, so always filter or group by
-      revenue_or_spending before summing. For like-for-like budget comparisons
-      filter is_budgeted_comparable = true. The current fiscal year's actuals
+      revenue_or_spending before summing. The current fiscal year's actuals
       are year-to-date (is_current_fiscal_year_ytd).
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -97,11 +96,13 @@ models:
       - name: fund
         description: Specific fund the money belongs to.
       - name: fund_category
-        description: Fund category, e.g. operating vs. continuing projects. 'Unspecified' items have no budget.
+        description: Fund category, e.g. operating vs. continuing projects. 'Unspecified' funds have no budget of their own; their spending is often budgeted in another fund category.
       - name: is_related_govt_unit
-        description: True for related government units (pension and health trust funds), which have actuals but no budget.
-      - name: is_budgeted_comparable
-        description: True when the row can be fairly compared to budget (not a related govt unit, fund category not 'Unspecified').
+        description: >
+          True for actuals of related government units (pension and health trust funds), which sit
+          outside the city budget. Comes from the actuals only, so budget rows are always false, even
+          on those funds (e.g. RET's trust-fund budget). Filtering it out removes the spending but not
+          that budget.
       - name: budget_amount
         description: Adopted budget in USD (from the Annual Appropriation Ordinance; excludes mid-year changes). Additive.
       - name: actual_amount

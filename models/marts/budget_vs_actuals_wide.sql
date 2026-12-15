@@ -56,11 +56,9 @@ select
     fund.fund_category,
 
     -- ---- filter flags ----------------------------------------------------
+    -- From the actuals only: budget rows are always false, even on
+    -- related-govt-unit funds (e.g. RET's FY2026 $53.5M trust-fund budget).
     fct.is_related_govt_unit,
-    -- Like-for-like comparison: excludes actuals that never have a budget
-    -- (related government units and the 'Unspecified' fund category).
-    not fct.is_related_govt_unit
-        and coalesce(fund.fund_category, '') <> 'Unspecified' as is_budgeted_comparable,
 
     -- ---- measures --------------------------------------------------------
     fct.budget_amount,
