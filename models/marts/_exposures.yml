@@ -1,0 +1,19 @@
+version: 2
+
+exposures:
+  - name: budget_vs_actuals_dashboard
+    label: Budget vs. Actuals Dashboard
+    type: dashboard
+    maturity: low
+    description: >
+      Dashboard for Controller's Office: budget, actuals, variance and percent of 
+      budget used for each department, with drill-down through the organization, 
+      account and fund hierarchies. Revenue and spending are shown separately. Reads
+      the star schema.
+    owner:
+      name: SF Reports & Analytics Team
+    depends_on:
+      - ref('fct_budget_vs_actuals')
+      - ref('dim_organization')
+      - ref('dim_account')
+      - ref('dim_fund')
